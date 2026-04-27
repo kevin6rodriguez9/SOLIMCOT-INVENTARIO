@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solimcot · Control de Herramientas</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="inventario.css" />
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 32 32" fill="none">
+            <polygon points="16,2 30,10 30,22 16,30 2,22 2,10" fill="#F5C518" /><text x="16" y="21" text-anchor="middle"
+              font-family="Archivo" font-weight="900" font-size="13" fill="#0A0A0A">S</text>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">SOLIMCOT</div>
+          <div class="brand-sub">Control de Herramientas</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <rect x="2" y="2" width="7" height="7" rx="1" />
+            <rect x="11" y="2" width="7" height="7" rx="1" />
+            <rect x="2" y="11" width="7" height="7" rx="1" />
+            <rect x="11" y="11" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </button>
+        <button class="nav-item" data-page="herramientas" onclick="navigate('herramientas')">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path
+              d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l.77-.77a5 5 0 0 1-6.63 6.63L4.5 18.5a2.12 2.12 0 0 1-3-3l7.37-7.34a5 5 0 0 1 6.63-6.63l-.77.77z" />
+          </svg>
+          Herramientas
+          <span class="nav-count" id="navCountHerr">0</span>
+        </button>
+        <button class="nav-item" data-page="obras" onclick="navigate('obras')">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <rect x="2" y="7" width="16" height="11" rx="1" />
+            <path d="M6 7V5a4 4 0 0 1 8 0v2" />
+            <line x1="10" y1="11" x2="10" y2="15" />
+          </svg>
+          Obras / Proyectos
+          <span class="nav-count" id="navCountObras">0</span>
+        </button>
+        <button class="nav-item" data-page="asignaciones" onclick="navigate('asignaciones')">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M5 10h10M10 5l5 5-5 5" />
+          </svg>
+          Asignaciones
+          <span class="nav-count" id="navCountAsig">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-stat">
+        <span class="ss-label">Disponibilidad</span>
+        <div class="ss-bar-wrap">
+          <div class="ss-bar" id="sidebarAvailBar"></div>
+        </div>
+        <span class="ss-val" id="sidebarAvailPct">—</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay mobile -->
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- ══════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════ -->
+  <div class="main" id="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-l">
+        <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      </div>
+      <div class="topbar-r">
+        <div class="topbar-clock" id="clock"></div>
+        <div class="topbar-user">
+          <div class="user-dot"></div>
+          Admin
+        </div>
+      </div>
+    </header>
+
+    <!-- ══ PAGE: DASHBOARD ══ -->
+    <section class="page active" id="pageDashboard">
+      <div class="page-head">
+        <h1>Dashboard</h1>
+        <p>Resumen global del inventario por obras</p>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi" style="--c:#F5C518">
+          <div class="kpi-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="1.8" stroke-linecap="round">
+              <path
+                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+          </div>
+          <div class="kpi-val" id="kpiTotalItems">0</div>
+          <div class="kpi-lbl">Tipos de herramientas</div>
+        </div>
+        <div class="kpi" style="--c:#22c55e">
+          <div class="kpi-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </div>
+          <div class="kpi-val" id="kpiDisponibles">0</div>
+          <div class="kpi-lbl">Unidades disponibles</div>
+        </div>
+        <div class="kpi" style="--c:#f59e0b">
+          <div class="kpi-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round">
+              <path
+                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            </svg>
+          </div>
+          <div class="kpi-val" id="kpiEnUso">0</div>
+          <div class="kpi-lbl">Unidades en obras</div>
+        </div>
+        <div class="kpi" style="--c:#3b82f6">
+          <div class="kpi-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" />
+              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+            </svg>
+          </div>
+          <div class="kpi-val" id="kpiObrasActivas">0</div>
+          <div class="kpi-lbl">Obras activas</div>
+        </div>
+      </div>
+
+      <!-- Two panels -->
+      <div class="dash-grid">
+        <!-- Herramientas críticas -->
+        <div class="card">
+          <div class="card-head">
+            <span>Estado del inventario</span>
+            <button class="btn-link" onclick="navigate('herramientas')">Ver todo →</button>
+          </div>
+          <div id="dashInventarioList" class="dash-list"></div>
+        </div>
+
+        <!-- Obras con más herramientas -->
+        <div class="card">
+          <div class="card-head">
+            <span>Herramientas por obra</span>
+            <button class="btn-link" onclick="navigate('obras')">Ver todo →</button>
+          </div>
+          <div id="dashObrasList" class="dash-list"></div>
+        </div>
+      </div>
+
+      <!-- Mapa de asignaciones -->
+      <div class="card mt-1">
+        <div class="card-head">
+          <span>Mapa de asignaciones activas</span>
+          <button class="btn-link" onclick="navigate('asignaciones')">Gestionar →</button>
+        </div>
+        <div id="dashAsigMap" class="asig-map"></div>
+      </div>
+    </section>
+
+    <!-- ══ PAGE: HERRAMIENTAS ══ -->
+    <section class="page" id="pageHerramientas">
+      <div class="page-head">
+        <div>
+          <h1>Herramientas</h1>
+          <p>Catálogo general de herramientas y materiales</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('modalHerramienta')">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="10" y1="4" x2="10" y2="16" />
+            <line x1="4" y1="10" x2="16" y2="10" />
+          </svg>
+          Nueva herramienta
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div class="search-box">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="9" cy="9" r="6" />
+            <line x1="13.5" y1="13.5" x2="17" y2="17" />
+          </svg>
+          <input type="text" id="searchHerr" placeholder="Buscar herramienta…" oninput="renderHerramientas()" />
+        </div>
+        <select id="filterCat" onchange="renderHerramientas()">
+          <option value="">Todas las categorías</option>
+          <option value="soldadura">Soldadura</option>
+          <option value="corte">Corte</option>
+          <option value="medicion">Medición</option>
+          <option value="seguridad">Seguridad</option>
+          <option value="general">General</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl" id="tblHerr">
+          <thead>
+            <tr>
+              <th>Herramienta</th>
+              <th>Categoría</th>
+              <th>Total</th>
+              <th>En obras</th>
+              <th>Disponible</th>
+              <th>Disponibilidad</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHerr"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══ PAGE: OBRAS ══ -->
+    <section class="page" id="pageObras">
+      <div class="page-head">
+        <div>
+          <h1>Obras / Proyectos</h1>
+          <p>Gestión de proyectos y ubicaciones activas</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('modalObra')">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="10" y1="4" x2="10" y2="16" />
+            <line x1="4" y1="10" x2="16" y2="10" />
+          </svg>
+          Nueva obra
+        </button>
+      </div>
+
+      <div class="obras-grid" id="obrasGrid"></div>
+    </section>
+
+    <!-- ══ PAGE: ASIGNACIONES ══ -->
+    <section class="page" id="pageAsignaciones">
+      <div class="page-head">
+        <div>
+          <h1>Asignaciones</h1>
+          <p>Control de qué herramientas están en cada obra</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('modalAsignacion')">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="10" y1="4" x2="10" y2="16" />
+            <line x1="4" y1="10" x2="16" y2="10" />
+          </svg>
+          Asignar herramienta
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <select id="filterAsigObra" onchange="renderAsignaciones()">
+          <option value="">Todas las obras</option>
+        </select>
+        <select id="filterAsigHerr" onchange="renderAsignaciones()">
+          <option value="">Todas las herramientas</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Herramienta</th>
+              <th>Obra / Proyecto</th>
+              <th>Cantidad asignada</th>
+              <th>Fecha asignación</th>
+              <th>Notas</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAsig"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div><!-- /main -->
+
+  <!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+  <!-- Modal: Nueva/Editar Herramienta -->
+  <div class="modal-bg" id="modalHerramienta" onclick="closeModalBg(event,'modalHerramienta')">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 id="titleModalHerr">Nueva herramienta</h3>
+        <button onclick="closeModal('modalHerramienta')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round">
+            <line x1="5" y1="5" x2="15" y2="15" />
+            <line x1="15" y1="5" x2="5" y2="15" />
+          </svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="herrId" />
+        <div class="fg-grid">
+          <div class="fg full">
+            <label>Nombre de la herramienta <span class="req">*</span></label>
+            <input type="text" id="herrNombre" placeholder="Ej: Soldadora MIG 250A" />
+          </div>
+          <div class="fg">
+            <label>Categoría <span class="req">*</span></label>
+            <select id="herrCategoria">
+              <option value="">Seleccionar…</option>
+              <option value="soldadura">Soldadura</option>
+              <option value="corte">Corte</option>
+              <option value="medicion">Medición</option>
+              <option value="seguridad">Seguridad</option>
+              <option value="general">General</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Cantidad total <span class="req">*</span></label>
+            <input type="number" id="herrCantidad" placeholder="0" min="0" />
+          </div>
+          <div class="fg full">
+            <label>Descripción / Código</label>
+            <input type="text" id="herrDesc" placeholder="Referencia, modelo, código interno…" />
+          </div>
+        </div>
+        <div class="modal-err" id="errHerr"></div>
+      </div>
+      <div class="modal-ftr">
+        <button class="btn-ghost" onclick="closeModal('modalHerramienta')">Cancelar</button>
+        <button class="btn-primary" onclick="saveHerramienta()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva/Editar Obra -->
+  <div class="modal-bg" id="modalObra" onclick="closeModalBg(event,'modalObra')">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 id="titleModalObra">Nueva obra</h3>
+        <button onclick="closeModal('modalObra')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round">
+            <line x1="5" y1="5" x2="15" y2="15" />
+            <line x1="15" y1="5" x2="5" y2="15" />
+          </svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="obraId" />
+        <div class="fg-grid">
+          <div class="fg full">
+            <label>Nombre del proyecto <span class="req">*</span></label>
+            <input type="text" id="obraNombre" placeholder="Ej: Planta ACERÍAS Norte – Fase 2" />
+          </div>
+          <div class="fg">
+            <label>Responsable</label>
+            <input type="text" id="obraResponsable" placeholder="Nombre del jefe de obra" />
+          </div>
+          <div class="fg">
+            <label>Estado</label>
+            <select id="obraEstado">
+              <option value="activa">Activa</option>
+              <option value="pausada">Pausada</option>
+              <option value="finalizada">Finalizada</option>
+            </select>
+          </div>
+          <div class="fg full">
+            <label>Dirección / Ubicación</label>
+            <input type="text" id="obraUbicacion" placeholder="Ej: Calle 80 # 45-12, Bogotá" />
+          </div>
+          <div class="fg full">
+            <label>Descripción</label>
+            <textarea id="obraDesc" rows="2" placeholder="Descripción breve del proyecto…"></textarea>
+          </div>
+        </div>
+        <div class="modal-err" id="errObra"></div>
+      </div>
+      <div class="modal-ftr">
+        <button class="btn-ghost" onclick="closeModal('modalObra')">Cancelar</button>
+        <button class="btn-primary" onclick="saveObra()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Asignar herramienta -->
+  <div class="modal-bg" id="modalAsignacion" onclick="closeModalBg(event,'modalAsignacion')">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 id="titleModalAsig">Asignar herramienta a obra</h3>
+        <button onclick="closeModal('modalAsignacion')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round">
+            <line x1="5" y1="5" x2="15" y2="15" />
+            <line x1="15" y1="5" x2="5" y2="15" />
+          </svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="asigId" />
+        <div class="fg-grid">
+          <div class="fg full">
+            <label>Herramienta <span class="req">*</span></label>
+            <select id="asigHerramienta" onchange="updateAsigAvail()">
+              <option value="">Seleccionar herramienta…</option>
+            </select>
+          </div>
+          <!-- Disponibilidad en tiempo real -->
+          <div class="fg full" id="asigAvailWrap" style="display:none">
+            <div class="avail-pill" id="asigAvailPill"></div>
+          </div>
+          <div class="fg full">
+            <label>Obra / Proyecto <span class="req">*</span></label>
+            <select id="asigObra">
+              <option value="">Seleccionar obra…</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Cantidad a asignar <span class="req">*</span></label>
+            <input type="number" id="asigCantidad" placeholder="0" min="1" oninput="updateAsigAvail()" />
+          </div>
+          <div class="fg">
+            <label>Fecha de asignación</label>
+            <input type="date" id="asigFecha" />
+          </div>
+          <div class="fg full">
+            <label>Notas</label>
+            <input type="text" id="asigNotas" placeholder="Observaciones opcionales…" />
+          </div>
+        </div>
+        <div class="modal-err" id="errAsig"></div>
+      </div>
+      <div class="modal-ftr">
+        <button class="btn-ghost" onclick="closeModal('modalAsignacion')">Cancelar</button>
+        <button class="btn-primary" onclick="saveAsignacion()">Asignar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ver herramientas de una obra -->
+  <div class="modal-bg" id="modalDetalleObra" onclick="closeModalBg(event,'modalDetalleObra')">
+    <div class="modal modal-lg">
+      <div class="modal-hdr">
+        <h3 id="titleModalDetalleObra">Herramientas en obra</h3>
+        <button onclick="closeModal('modalDetalleObra')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round">
+            <line x1="5" y1="5" x2="15" y2="15" />
+            <line x1="15" y1="5" x2="5" y2="15" />
+          </svg></button>
+      </div>
+      <div class="modal-body" id="bodyDetalleObra"></div>
+      <div class="modal-ftr">
+        <button class="btn-ghost" onclick="closeModal('modalDetalleObra')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm dialog -->
+  <div class="confirm-bg hidden" id="confirmBg">
+    <div class="confirm-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <p id="confirmMsg">¿Confirmar acción?</p>
+      <div class="confirm-btns">
+        <button class="btn-ghost" onclick="resolveConfirm(false)">Cancelar</button>
+        <button class="btn-danger" onclick="resolveConfirm(true)">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toasts" id="toasts"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
